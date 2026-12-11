@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agentic Loop Mock-up</title>
+<meta name="claude:search" content="An interactive diagram of an agentic software delivery loop with six stations: plan, code, pull request, scans, release and cost. Pick an autonomy stage and a sample change, then run it to watch a token travel the loop and see where agents act and where a person decides. Works like an operating model explainer or process map.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Carlito:ital,wght@0,400;0,700;1,400&display=swap">
+<style>
+/* VOICE work: an operating model explained to a senior engineering leader
+   IDEA an engineering datasheet for a delivery system, with a live process map
+   PICTURE the six-station loop, a token travelling it, gates lit as human, sampled or automatic
+   COLOUR cobalt strip, white ground, black ink, pale cobalt zones; amber-free; gate colours differ in lightness
+   TYPE Space Grotesk 600 + Inter
+   LAYOUT strip title; loop left 60%, station detail right; controls above loop; phone stacks title, loop, controls, detail */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d12,#e9ecf5);--soft:light-dark(#4a5262,#a8b0c4);--zone:light-dark(#f2f5fa,#13213b);--line:light-dark(#d3d9ea,#2a3352);--co:#0f1e3a;--co2:light-dark(#1b4f9c,#8fb4f0);--hum:light-dark(#0b0d12,#ffffff);--smp:light-dark(#6f8cff,#6f8cff);--aut:light-dark(#c9d3f5,#33406b)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Calibri,Carlito,'Segoe UI',Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;letter-spacing:-.02em;line-height:1.05;margin:0}
+.strip{background:var(--co);color:#fff;padding:22px max(5vw,16px)}
+.strip h1{font-size:clamp(30px,4vw,44px);text-wrap:balance}
+.strip p{margin:8px 0 0;max-width:70ch;color:#dfe6ff}
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(4vw,16px) 48px}
+.main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px;align-items:start}
+.ctl{display:flex;flex-wrap:wrap;gap:16px;align-items:end;margin-bottom:12px}
+.ctl label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{border:0;border-right:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 15px Calibri,Carlito,'Segoe UI',Arial,sans-serif;min-height:44px;padding:0 14px;cursor:pointer}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--co);color:#fff}
+select{width:100%;max-width:100%;font:16px Calibri,Carlito,'Segoe UI',Arial,sans-serif;min-height:44px;padding:0 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.run{font:600 16px Calibri,Carlito,'Segoe UI',Arial,sans-serif;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:var(--ink);color:var(--bg);cursor:pointer}
+button:focus-visible,select:focus-visible{outline:3px solid var(--co2);outline-offset:2px}
+.fig{position:relative;min-height:460px;background:var(--zone);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--zone);stroke-width:4px}
+.key{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin-top:10px}
+.key i{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px;margin-right:6px}
+.panel{border:1px solid var(--line);border-radius:12px;padding:22px}
+.panel h2{font-size:32px}
+.panel .q{color:var(--soft);margin:6px 0 16px}
+.panel dl{margin:0;display:grid;gap:12px}
+.panel dt{font-size:14px;font-weight:600;color:var(--co2)}
+.panel dd{margin:2px 0 0}
+.gate{display:inline-block;font-size:14px;font-weight:600;padding:3px 10px;border-radius:99px;margin-top:4px}
+.g-human{background:var(--hum);color:var(--bg)}.g-sampled{background:var(--smp);color:#0b0d12}.g-auto{background:var(--aut);color:var(--ink)}.g-manual{border:1px solid var(--ink)}
+.panel a{color:var(--co2);font-weight:600}
+.sum{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.sum b{font-family:Calibri,Carlito,'Segoe UI',Arial,sans-serif;font-size:40px;display:block;line-height:1}
+.log{margin-top:28px}
+.log h3{font-size:24px;margin-bottom:10px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:14px;color:var(--soft)}
+td:first-child{font-weight:600;white-space:nowrap}
+.foot{margin-top:32px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;color:var(--soft)}
+.foot a{color:var(--co2)}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}.fig{min-height:380px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0}.stack td::before{content:attr(data-l);color:var(--soft);font-weight:400}}
+@media(max-width:600px){a:not([class]){display:inline-block;padding:12px 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header class="strip">
+<h1>The agentic SDLC loop: where agents act and where people decide</h1>
+<p>Pick how far an enterprise has come, choose a change, and run it. The loop shows which decisions stay with a person.</p>
+</header>
+<div class="wrap">
+<div class="main">
+<div>
+<div class="ctl">
+<div><label id="stl">Autonomy stage</label><div class="seg" role="group" aria-labelledby="stl" id="stages"></div></div>
+<div><label for="chg">Sample change</label><select id="chg"></select></div>
+<button class="run" id="run" type="button">Run the change</button>
+</div>
+<div class="fig" id="fig"><svg id="s" role="img" aria-label="Six stations in a loop: plan, code, pull request, scans, release, cost"></svg></div>
+<div class="key"><span><i style="background:var(--hum)"></i>Person decides</span><span><i style="background:var(--smp)"></i>Sampled review</span><span><i style="background:var(--aut)"></i>Automatic within policy</span><span><i style="border:1px solid var(--ink)"></i>Done by hand</span></div>
+</div>
+<aside class="panel" id="panel" aria-live="polite"></aside>
+</div>
+<section class="log">
+<h3 id="logt">Run log</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Layer</th><th>What happens</th><th>Gate</th></tr></thead><tbody id="log"></tbody></table></div>
+</section>
+<p class="foot">Working mock-up with sample changes; not measured results. Part of the operating model by Pinak Dutta · <a href="https://pdproductlab26.github.io/">pdproductlab26.github.io</a></p>
+</div>
+<script>
+{
+const ST=[
+{id:'intent',n:'Plan',q:'What should we build, and will it land?',a:'Triage incoming requests and forecast delivery risk from tickets and code signals.',h:'A person chooses what to build and what to drop.',c:['Alethinos','https://alethinos.dev'],m:'Lead time from request to start'},
+{id:'build',n:'Code',q:'How does a story become a tested change?',a:'Write the change, its tests and review notes; run the build.',h:'A person approves merges into protected systems.',c:['Poiesis','https://poiesis-weld.vercel.app/'],m:'Lead time, change failure rate'},
+{id:'trust',n:'Pull request',q:'Can we prove who or what wrote this, and why?',a:'Record the author, model, prompt context and reviewer for every change.',h:'A person accepts the record when it is incomplete.',c:['Ichnos','https://ichnos.dev'],m:'Share of changes with full provenance'},
+{id:'sec',n:'Scans',q:'Can agents and people only do what they should?',a:'Rotate exposed secrets, block risky merges, re-check access grants.',h:'A person grants exceptions and break-glass access.',c:['Aegis','https://aegis-nine-eta.vercel.app/'],m:'Exceptions granted, time to revoke'},
+{id:'gov',n:'Release',q:'Is it safe to release, and can we prove control?',a:'Roll out progressively, roll back on failure, and assemble signed evidence for each control.',h:'A person approves the release and signs off the audit.',c:['Nomos',null],m:'Controls with current evidence'},
+{id:'econ',n:'Cost',q:'Is the AI spend paying off, and who owns it?',a:'Attribute model and agent spend to the team, owner and change.',h:'A person sets budgets and what to fund next.',c:['Optikon','https://optikon.dev'],m:'AI cost per merged change'}];
+const STAGES=['Assist','Draft','Supervised','Guardrailed'];
+const CH=[
+{n:'Update flaky test snapshots',r:0,t:'low risk'},
+{n:'Bump a logging library minor version',r:1,t:'medium risk'},
+{n:'Change payment retry logic',r:2,t:'high risk'}];
+const GT={human:'Person decides',sampled:'Sampled review',auto:'Automatic',manual:'By hand'};
+let stage=1,chg=1,sel=0,lit={},tok=null,busy=false;
+const s=document.getElementById('s'),fig=document.getElementById('fig'),panel=document.getElementById('panel'),log=document.getElementById('log');
+function gate(i,st,r){
+ if(st===0) return 'manual';
+ if(i===0) return 'human';
+ if(st===1) return i===1?'human':(i===5?'auto':'human');
+ if(st===2){ if(r===2) return i===5?'auto':'human'; if(i===1) return r===0?'sampled':'human'; return i===4?'sampled':'auto'; }
+ if(r===2) return (i===1||i===3)?'human':'auto';
+ return i===1&&r===1?'sampled':'auto';
+}
+function what(i,st,r){
+ const g=gate(i,st,r),x=ST[i];
+ if(g==='manual') return 'Engineers do this by hand; tools only assist.';
+ const tail={human:' Then '+x.h.charAt(0).toLowerCase()+x.h.slice(1),sampled:' A person reviews a sample of these, not every one.',auto:' Passes automatically within policy; exceptions are escalated.'}[g];
+ return 'Agents: '+x.a.charAt(0).toLowerCase()+x.a.slice(1)+tail;
+}
+function pos(W,H){const cx=W/2,cy=H/2,rx=Math.max(W/2-110,90),ry=Math.max(H/2-70,90);return {cx,cy,rx,ry,p:ST.map((_,i)=>{const a=-Math.PI/2+i*Math.PI/3;return [cx+rx*Math.cos(a),cy+ry*Math.sin(a)]})};}
+function draw(){
+ const W=s.clientWidth,H=s.clientHeight;if(!W) return;
+ const g=pos(W,H),bw=W<520?112:150,bh=W<520?54:62,fs=W<520?15:18;
+ let o=`<ellipse cx="${g.cx}" cy="${g.cy}" rx="${g.rx}" ry="${g.ry}" fill="none" stroke="var(--co2)" stroke-width="3" stroke-dasharray="10 8"/>`;
+ o+=`<text x="${g.cx}" y="${g.cy-6}" text-anchor="middle" font-family="Calibri,Carlito,Segoe UI,Arial,sans-serif" font-weight="700" font-size="${W<520?17:22}" fill="var(--ink)">Humans own outcomes</text>`;
+ o+=`<text x="${g.cx}" y="${g.cy+20}" text-anchor="middle" font-size="14" fill="var(--soft)">Stage: ${STAGES[stage]} · ${CH[chg].t}</text>`;
+ g.p.forEach(([x,y],i)=>{const gt=lit[i],fill=gt==='human'?'var(--hum)':gt==='sampled'?'var(--smp)':gt==='auto'?'var(--aut)':'var(--bg)',ink=gt==='human'?'var(--bg)':'var(--ink)';
+  o+=`<g data-i="${i}" tabindex="0" role="button" aria-label="${ST[i].n}" style="cursor:pointer"><rect x="${x-bw/2}" y="${y-bh/2}" width="${bw}" height="${bh}" rx="10" fill="${fill}" stroke="${i===sel?'var(--co2)':'var(--ink)'}" stroke-width="${i===sel?4:1.5}" ${gt==='manual'?'stroke-dasharray="4 3"':''}/><text x="${x}" y="${y+fs/3}" text-anchor="middle" font-family="Calibri,Carlito,Segoe UI,Arial,sans-serif" font-weight="600" font-size="${fs}" fill="${ink}" style="stroke:none">${i+1} ${ST[i].n}</text></g>`;});
+ if(tok!==null){const a=-Math.PI/2+tok;o+=`<circle cx="${g.cx+g.rx*Math.cos(a)}" cy="${g.cy+g.ry*Math.sin(a)}" r="11" fill="var(--co2)" stroke="var(--bg)" stroke-width="3"/>`;}
+ s.innerHTML=o;
+}
+const ro=new ResizeObserver(draw);ro.observe(fig);
+function showPanel(){
+ const x=ST[sel],gt=gate(sel,stage,CH[chg].r);
+ const link=x.c[1]?`<a href="${x.c[1]}">${x.c[0]} concept</a>`:`${x.c[0]} (concept, no demo yet)`;
+ const n=ST.reduce((k,_,i)=>k+(['human','manual'].includes(gate(i,stage,CH[chg].r))?1:0),0);
+ panel.innerHTML=`<h2>${sel+1} ${x.n}</h2><p class="q">${x.q}</p><dl><div><dt>Agents do the first pass</dt><dd>${x.a}</dd></div><div><dt>Stays with a person</dt><dd>${x.h}</dd></div><div><dt>For this change at this stage</dt><dd><span class="gate g-${gt}">${GT[gt]}</span></dd></div><div><dt>Measure</dt><dd>${x.m}</dd></div><div><dt>Lab example</dt><dd>${link}</dd></div></dl><div class="sum"><b>${n} of 6</b>layers need a person for “${CH[chg].n}” at the ${STAGES[stage]} stage</div>`;
+}
+function controls(){
+ document.getElementById('stages').innerHTML=STAGES.map((t,i)=>`<button type="button" data-st="${i}" aria-pressed="${i===stage}">${i+1} ${t}</button>`).join('');
+ document.getElementById('chg').innerHTML=CH.map((c,i)=>`<option value="${i}" ${i===chg?'selected':''}>${c.n} (${c.t})</option>`).join('');
+}
+function fillLog(upto){
+ log.innerHTML=ST.slice(0,upto).map((x,i)=>{const g=gate(i,stage,CH[chg].r);return `<tr><td data-l="Layer">${i+1} ${x.n}</td><td data-l="What happens">${what(i,stage,CH[chg].r)}</td><td data-l="Gate"><span class="gate g-${g}">${GT[g]}</span></td></tr>`}).join('')||`<tr><td colspan="3">Press “Run the change” to send it round the loop.</td></tr>`;
+}
+function reset(){lit={};tok=null;fillLog(0);draw();showPanel();}
+function run(){
+ if(busy) return;busy=true;lit={};fillLog(0);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches,per=reduce?0:900,t0=performance.now(),end=Math.PI*2;
+ function step(t){
+  const k=reduce?6:Math.min((t-t0)/per,6);tok=reduce?null:(k*Math.PI/3)%end;
+  const done=Math.min(Math.floor(k+0.02)+1,6);
+  for(let i=0;i<done;i++) lit[i]=gate(i,stage,CH[chg].r);
+  sel=Math.min(done-1,5);fillLog(done);draw();showPanel();
+  if(k<6) requestAnimationFrame(step); else {tok=null;busy=false;draw();}
+ }
+ requestAnimationFrame(step);
+}
+document.getElementById('stages').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||busy) return;stage=+b.dataset.st;controls();reset();});
+document.getElementById('chg').addEventListener('change',e=>{if(busy) return;chg=+e.target.value;reset();});
+document.getElementById('run').addEventListener('click',run);
+s.addEventListener('click',e=>{const g=e.target.closest('[data-i]');if(!g) return;sel=+g.dataset.i;draw();showPanel();});
+s.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ') return;const g=e.target.closest('[data-i]');if(!g) return;e.preventDefault();sel=+g.dataset.i;draw();showPanel();});
+controls();
+for(let i=0;i<6;i++) lit[i]=gate(i,stage,CH[chg].r);
+fillLog(6);draw();showPanel();
+}
+</script>
+</body>
+</html>
